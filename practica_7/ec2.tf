@@ -12,6 +12,7 @@ resource "aws_instance" "public_instance" {
     subnet_id = aws_subnet.public_subnet_virginia.id
     key_name = data.aws_key_pair.key.key_name
     vpc_security_group_ids = [aws_security_group.public_sg_virginia.id]
+    iam_instance_profile = aws_iam_instance_profile.ec2_ssm_profile.name
     user_data = file("scripts/userdata.sh")
 
     tags = {
@@ -26,6 +27,7 @@ resource "aws_instance" "monitoring_instance" {
     subnet_id = aws_subnet.public_subnet_virginia.id
     key_name = data.aws_key_pair.key.key_name
     vpc_security_group_ids = [aws_security_group.public_sg_virginia.id]
+    iam_instance_profile = aws_iam_instance_profile.ec2_ssm_profile.name
     user_data = file("scripts/userdata.sh")
 
     tags = {

@@ -23,4 +23,8 @@ ec2_spacs = {
 
 monitoring_instance = 0
 
-ingress_ports_list = [22, 80, 443]
+ingress_ports_list = [80, 443]
+
+# SSH deshabilitado: el acceso a las instancias es por AWS Systems Manager (SSM).
+# Si necesitas SSH, agrega solo tu IP publica, por ejemplo: ["203.0.113.10/32"]
+ssh_allowed_cidrs = []

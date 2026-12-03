@@ -52,19 +52,34 @@ resource "aws_route_table_association" "public_rt_assoc_virginia" {
 
 resource "aws_security_group" "public_sg_virginia" {
     name        = "Public_SG_Instance_Virginia"
-    description = "SSH inbound traffic"
+    description = "Trafico web publico; SSH solo desde CIDRs autorizados"
     vpc_id      = aws_vpc.vpc_virginia.id
-    
+
+    # Puertos web (HTTP/HTTPS) abiertos al CIDR configurado
     dynamic "ingress" {
         for_each = var.ingress_ports_list
         content {
+            description = "Web ${ingress.value}"
             from_port   = ingress.value
             to_port     = ingress.value
             protocol    = "tcp"
             cidr_blocks = [var.sg_ingress_cidr]
         }
     }
-    
+
+    # SSH: solo se crea la regla si se definen CIDRs autorizados (p. ej. tu IP/32).
+    # Por defecto no hay SSH: el acceso administrativo es por AWS Systems Manager (SSM).
+    dynamic "ingress" {
+        for_each = length(var.ssh_allowed_cidrs) > 0 ? [1] : []
+        content {
+            description = "SSH restringido"
+            from_port   = 22
+            to_port     = 22
+            protocol    = "tcp"
+            cidr_blocks = var.ssh_allowed_cidrs
+        }
+    }
+
     egress {
         from_port   = 0
         to_port     = 0
